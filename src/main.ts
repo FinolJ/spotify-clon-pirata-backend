@@ -1,0 +1,22 @@
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "./app.module";
+import { LoggerInterceptor } from "./interceptors/logger/logger.interceptor";
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.enableCors({
+    origin: [
+      "https://spotify-backend-production-20df.up.railway.app",
+      "http://localhost:8081",
+    ],
+    methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+    optionsSuccessStatus: 204,
+    credentials: true,
+  });
+  app.useGlobalInterceptors(new LoggerInterceptor());
+  await app.listen(process.env.PORT ?? 3000);
+
+  console.log(`Server is running on port ${process.env.PORT ?? 3000}`);
+  console.log(`Environment: ${process.env.ENVIRONMENT}`);
+}
+bootstrap().catch((err) => console.error(err));
